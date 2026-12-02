@@ -4,11 +4,7 @@ A Go service for processing background jobs. It schedules jobs, runs them with b
 
 ## Requirements
 
-- Go 1.25.11
-- Gin for HTTP routing
-- PostgreSQL with `database/sql` and pgx
-- In-memory job queues and worker coordination
-- Docker Compose for local services
+- Docker Desktop with Docker Compose, or Go 1.25 and a reachable Postgres instance.
 
 ## Run with Docker Compose
 
