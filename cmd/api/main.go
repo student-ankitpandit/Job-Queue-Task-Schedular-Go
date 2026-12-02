@@ -21,7 +21,6 @@ import (
 	"github.com/student-ankitpandit/job-queue-task-schedular/internal/scheduler"
 	"github.com/student-ankitpandit/job-queue-task-schedular/internal/worker"
 )
-var mux = http.NewServeMux()
 
 func main() {
 	cfg := config.LoadConfig()
@@ -41,7 +40,7 @@ func main() {
 	executor := executor.NewExecutor()
 	deadLetterQueue := dlq.NewDeadLetterQueue()
 
-	if err := executor.RegisterExecutor("LOG", func(jrm json.RawMessage) error {
+	printHandler := func(jrm json.RawMessage) error {
 		var data struct {
 			Message string `json:"message"`
 		}
@@ -50,8 +49,9 @@ func main() {
 		}
 		fmt.Printf("Processed the job: %s\n", data.Message)
 		return nil
-	}); err != nil {
-		log.Fatalf("LOG.executor.register: %v", err)
+	}
+	if err := executor.RegisterExecutor("PRINT", printHandler); err != nil {
+		log.Fatalf("PRINT.executor.register: %v", err)
 	}
 
 	go scheduler.Run(jobQueue)
@@ -68,16 +68,17 @@ func main() {
 		go w.Start()
 	}
 
+	router.POST("/jobs", producer.ProduceJobs(db, scheduler))
+	router.GET("/jobs", producer.ListJobs(db))
+
 	srv := http.Server{
-		Addr: ":" + cfg.Port,
-		Handler: mux,
+		Addr:         ":" + cfg.Port,
+		Handler:      router,
 		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 30,
-		IdleTimeout: time.Second * 60,
+		IdleTimeout:  time.Second * 60,
 	}
-	
-	router.POST("/jobs", producer.ProduceJobs(jobQueue, scheduler))
-	
+
 	serverErrors := make(chan error, 1)
 	go func() {
 		if err := srv.ListenAndServe(); err != nil {
@@ -89,9 +90,9 @@ func main() {
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 
 	select {
-	case err := <- quit:
+	case err := <-quit:
 		fmt.Println("shutting down the server...", err)
-	case err := <- serverErrors:
+	case err := <-serverErrors:
 		log.Printf("server failed to start: %v", err)
 	}
 

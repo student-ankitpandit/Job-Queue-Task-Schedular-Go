@@ -7,20 +7,20 @@ import (
 )
 
 var priorityMp = map[string]int{
-	"HIGH": 3,
-	"MEDIUM": 2,
-	"LOW": 1,
+	"high":   3,
+	"medium": 2,
+	"low":    1,
 }
 
 type TimedJob struct {
-	Job db.Job
+	Job         db.Job
 	ScheduledAt time.Time
 }
 
 type JobPriorityQueue []*db.Job
 
-func (pq JobPriorityQueue) Len() int { 
-	return len(pq) 
+func (pq JobPriorityQueue) Len() int {
+	return len(pq)
 }
 
 func (pq JobPriorityQueue) Less(i, j int) bool {
@@ -39,7 +39,7 @@ func (pq *JobPriorityQueue) Push(x any) {
 func (pq *JobPriorityQueue) Pop() any {
 	old := *pq
 	n := len(old)
-	x := old[n-1] 
+	x := old[n-1]
 	*pq = old[0 : n-1]
 	return x
 }
@@ -54,7 +54,7 @@ func (pq TimePriorityQueue) Less(i, j int) bool {
 	return pq[i].ScheduledAt.Before(pq[j].ScheduledAt)
 }
 
-func (pq TimePriorityQueue) Peek () *TimedJob {
+func (pq TimePriorityQueue) Peek() *TimedJob {
 	if len(pq) == 0 {
 		return nil
 	}

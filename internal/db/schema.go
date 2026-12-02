@@ -23,21 +23,22 @@ const (
 )
 
 type Job struct {
-	ID           string    `json:"id"`
-	Title        string    `json:"title"`
-	Type         string    `json:"type"`
-	Priority     Priority  `json:"priority"`
-	MaxAttempts  int       `json:"max_attempts"`
-	JobStatus    Status    `json:"job_status"`
-	CurrAttempts int       `json:"curr_attempts"`
-	Payload      json.RawMessage    `json:"payload"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID           string          `json:"id"`
+	Title        string          `json:"title"`
+	Type         string          `json:"type"`
+	Priority     Priority        `json:"priority"`
+	MaxAttempts  int             `json:"max_attempts"`
+	JobStatus    Status          `json:"job_status"`
+	CurrAttempts int             `json:"curr_attempts"`
+	Payload      json.RawMessage `json:"payload"`
+	CreatedAt    time.Time       `json:"created_at"`
 }
 
 type JobCreation struct {
-	Title     string   `json:"title"`
-	Type      string   `json:"type"`
-	Priority  Priority `json:"priority"`
-	Payload   string   `json:"payload"`
-	JobStatus Status   `json:"job_status"`
+	Title       string          `json:"title"`
+	Type        string          `json:"job_type"`
+	Priority    Priority        `json:"priority"`
+	Payload     json.RawMessage `json:"payload"`
+	JobStatus   Status          `json:"job_status"`
+	MaxAttempts int             `json:"max_attempts"`
 }

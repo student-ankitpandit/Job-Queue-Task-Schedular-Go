@@ -1,11 +1,14 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"log"
 	"os"
-	"fmt"
 
 	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"github.com/student-ankitpandit/job-queue-task-schedular/internal/config"
 )
 
@@ -25,11 +28,15 @@ func main() {
 	switch os.Args[1] {
 	case "up":
 		if err := m.Up(); err != nil {
-			log.Fatalf("m.Up failed to up the migrations: %v", err)
+			if !errors.Is(err, migrate.ErrNoChange) {
+				log.Fatalf("m.Up failed to apply migrations: %v", err)
+			}
 		}
 	case "down":
 		if err := m.Down(); err != nil {
-			log.Fatalf("m.Down failed to down the migrations: %v", err)
+			if !errors.Is(err, migrate.ErrNoChange) {
+				log.Fatalf("m.Down failed to roll back migrations: %v", err)
+			}
 		}
 	default:
 		log.Fatalf("unknown command: %s", os.Args[1])

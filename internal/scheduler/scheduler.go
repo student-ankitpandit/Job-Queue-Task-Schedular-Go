@@ -38,15 +38,11 @@ func (s *Scheduler) ScheduleQueueJob(job db.Job) error {
 }
 
 func (s *Scheduler) ScheduleTimedJob(job db.Job, t time.Time) error {
-	s.mu.Lock()
-	heap.Push(s.TimedJobs, &job)
-	s.mu.Unlock()
-
 	var scheduledAt time.Time
 	now := time.Now()
 
 	allowedStart := time.Date(now.Year(), now.Month(), now.Day(), 9, 0, 0, 0, now.Location())
-	if(t.Before(allowedStart)) {
+	if t.Before(allowedStart) {
 		scheduledAt = allowedStart
 	} else {
 		scheduledAt = t
@@ -64,9 +60,9 @@ func (s *Scheduler) ScheduleTimedJob(job db.Job, t time.Time) error {
 	s.Notify()
 
 	return nil
-}		
+}
 
-func (s *Scheduler) Run (jobQueue queue.Queue) {
+func (s *Scheduler) Run(jobQueue queue.Queue) {
 	for {
 		now := time.Now()
 		s.mu.Lock()
@@ -76,7 +72,7 @@ func (s *Scheduler) Run (jobQueue queue.Queue) {
 		}
 		s.mu.Unlock()
 
-		for{
+		for {
 			s.mu.Lock()
 			if s.WaitingJobs.Len() == 0 {
 				s.mu.Unlock()
@@ -119,7 +115,7 @@ func (s *Scheduler) Run (jobQueue queue.Queue) {
 
 		if timer != nil && !timer.Stop() {
 			select {
-			case <-timer.C: 
+			case <-timer.C:
 			default:
 			}
 		}
