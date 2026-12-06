@@ -19,6 +19,7 @@ func LoadConfig() Config {
 	if databaseURL == "" {
 		panic("DATABASE_URL environment variable is not set")
 	}
+	
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080" 
